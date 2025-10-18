@@ -6,6 +6,7 @@ import { useCreditSystem } from "@/hooks/useCreditSystem";
 import { LoginModal } from "@/components/LoginModal";
 import { LoadingState } from "@/components/LoadingState";
 import { useState, useRef, useEffect } from "react";
+import ShinyText from "./ShinyText";
 import { cn } from "@/lib/utils";
 import { useStartupContext } from "@/hooks/useStartupContext";
 import { usePDFGenerator } from "@/hooks/usePDFGenerator";
@@ -22,33 +23,33 @@ const quickActions = [
     title: "Bizzy",
     subtitle: "Business strategist",
     path: "/bizzy",
-    // Slightly lighter tone (~15%) for a softer look
-    color: "#65A1E6",
-    hoverColor: "hover:border-[#65A1E6] hover:shadow-[0_0_20px_rgba(101,161,230,0.28)]",
+    // Hover accent color
+    color: "#3b82f6",
+    hoverColor: "hover:border-[#3b82f6] hover:shadow-[0_0_20px_rgba(59,130,246,0.28)]",
   },
   {
     id: "artie",
     title: "Artie",
     subtitle: "Creative designer",
     path: "/artie",
-    color: "#E988C0",
-    hoverColor: "hover:border-[#E988C0] hover:shadow-[0_0_20px_rgba(233,136,192,0.28)]",
+    color: "#ec4899",
+    hoverColor: "hover:border-[#ec4899] hover:shadow-[0_0_20px_rgba(236,72,153,0.28)]",
   },
   {
     id: "mak",
     title: "Mak",
     subtitle: "Social media handler",
     path: "/mak",
-    color: "#7DC580",
-    hoverColor: "hover:border-[#7DC580] hover:shadow-[0_0_20px_rgba(125,197,128,0.28)]",
+    color: "#22c55e",
+    hoverColor: "hover:border-[#22c55e] hover:shadow-[0_0_20px_rgba(34,197,94,0.28)]",
   },
   {
     id: "vira",
     title: "Vira",
     subtitle: "Virtual Co-Founder",
     path: "/vira",
-    color: "#A58AD4",
-    hoverColor: "hover:border-[#A58AD4] hover:shadow-[0_0_20px_rgba(165,138,212,0.28)]",
+    color: "#a855f7",
+    hoverColor: "hover:border-[#a855f7] hover:shadow-[0_0_20px_rgba(168,85,247,0.28)]",
   },
 ];
 export function Homepage() {
@@ -71,6 +72,7 @@ export function Homepage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [showLogo, setShowLogo] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   
   const placeholders = [
     "Ask about your startup idea...",
@@ -249,10 +251,12 @@ export function Homepage() {
                 <button
                   key={action.id} 
                   onClick={() => handleQuickAction(action.path)}
-                  className="group relative p-5 bg-card text-card-foreground border border-border rounded-xl
-                           transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+                  onMouseEnter={() => setHoveredId(action.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  className="group relative p-5 bg-card text-card-foreground border border-border rounded-xl shadow-sm transform
+                           transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg active:scale-95"
                   style={{
-                    borderColor: action.color,
+                    borderColor: hoveredId === action.id ? action.color : undefined,
                     transitionDelay: `${index * 100}ms`
                   }}
                 >
@@ -260,13 +264,20 @@ export function Homepage() {
                   <div 
                     className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                     style={{
-                      boxShadow: `0 0 24px ${action.color}33, inset 0 0 24px ${action.color}14`
+                      boxShadow: hoveredId === action.id 
+                        ? `0 0 24px ${action.color}33, inset 0 0 24px ${action.color}14`
+                        : 'none'
                     }}
                   />
                   {/* Content */}
                   <div className="relative z-10">
-                    <div className="text-xl sm:text-2xl font-semibold mb-1" style={{ color: action.color }}>
-                      {action.title}
+                    <div className="mb-1">
+                      <ShinyText 
+                        text={action.title}
+                        disabled={hoveredId === action.id}
+                        speed={3}
+                        className="text-xl font-semibold"
+                      />
                     </div>
                     <div className="text-xs sm:text-sm text-text-muted font-light">
                       {action.subtitle}
